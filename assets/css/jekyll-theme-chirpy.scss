@@ -7,6 +7,12 @@
 {%- endif -%}
 ';
 
+/* ↓ 블로그 리디자인(페리윙클) 전용 스타일. 실제 내용은 _sass/pw-redesign.scss 에 있어요. */
+@use 'pw-redesign';
+
+/* ↓ v2 레이아웃(우리 구조) 스타일. skin: v2 일 때 쓰임. _sass/pw-v2.scss */
+@use 'pw-v2';
+
 /* append your custom style below */
 
 /* 갤러리 전체 그리드 레이아웃 - 반응형 적용 */
@@ -45,7 +51,6 @@
   object-fit: cover;                       /* 이미지 비율 유지하며 꽉 채우기 */
   background: var(--img-bg);               /* 이미지 로딩 전 배경 (다크/라이트 모드 적용) */
   transition: transform 0.3s ease;         /* 이미지 확대 효과 애니메이션 */
-  loading: lazy;                          /* 이미지 지연 로딩 */
 }
 
 /* 이미지 호버 시 확대 효과 */
@@ -94,25 +99,18 @@
 
 
 
-/* 접기/펼치기 박스 커스텀 */
+/* 접기/펼치기 박스 커스텀 (테마 변수 사용 → 다크모드 자동 대응) */
 .custom-collapse {
-  border: 1px dashed #d3d3d3; /* 연한 점선 색상 */
+  border: 1px dashed var(--main-border-color); /* 테마 테두리색 */
   border-radius: 4px;
   padding: 20px;
   margin: 15px 0;
-  /* 라이트 모드에선 연회색, 다크 모드에선 진한 회색 */
-  background-color: #fbfbfb; 
-}
-
-/* 다크 모드 대응 */
-[data-mode='dark'] .custom-collapse {
-  background-color: #252525;
-  border-color: #444;
+  background-color: var(--card-bg); /* 테마 카드 배경색 (라이트/다크 자동) */
 }
 
 .custom-collapse summary {
   cursor: pointer;
-  color: #adb5bd; /* '닫기' 텍스트를 연한 회색으로 */
+  color: var(--text-muted-color); /* '닫기' 텍스트를 흐린 색으로 */
   font-size: 0.95rem;
   list-style: none; /* 기본 화살표 숨기기 (선택 사항) */
   outline: none;
@@ -120,13 +118,20 @@
 
 /* 마우스를 올렸을 때 (Hover) */
 .custom-collapse summary:hover {
-  color: #495057; /* 마우스 호버 시: 진한 회색으로 변경 */
+  color: var(--text-color); /* 마우스 호버 시: 기본 글자색으로 강조 */
 }
 
 .custom-collapse[open] summary {
   margin-bottom: 12px;
-  border-bottom: 1px solid #f1f3f5;
+  border-bottom: 1px solid var(--main-border-color);
   padding-bottom: 8px;
 }
+
+
+/* =========================================================
+   REDESIGN — 페리윙클 리디자인 스타일은 별도 파일로 분리했어요.
+   → _sass/pw-redesign.scss  (이 파일 맨 위에서 @use 로 불러옵니다)
+   ========================================================= */
+
 
 

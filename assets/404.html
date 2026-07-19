@@ -11,4 +11,8 @@ redirect_from:
 
 {% include lang.html %}
 
-<p class="lead">{{ site.data.locales[lang].not_found.statement }}</p>
+<div class="pw2-nf">
+  <div class="pw2-nf-big" aria-hidden="true">404</div>
+  <p class="pw2-nf-desc">{{ site.data.locales[lang].not_found.statement | default: '찾으시는 페이지가 여기엔 없어요. 주소를 다시 확인하거나 홈으로 돌아가 보세요.' }}</p>
+  <a class="pw2-nf-home" href="{{ '/' | relative_url }}">홈으로 가기</a>
+</div>

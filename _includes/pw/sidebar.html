@@ -1,0 +1,78 @@
+{%- comment -%}
+  v2 사이드바 (우리 디자인) — skin: v2 일 때만 쓰여요.
+  · Chirpy의 데이터(프로필/메뉴/소셜)는 그대로 쓰되, 마크업은 우리 구조로 깔끔하게.
+  · 프로필 문구는 _config.yml 의 title / tagline 에서 가져와요.
+  · 메뉴는 '홈' + _tabs 폴더의 탭들(카테고리·태그·아카이브·소개…)이 자동으로 들어와요.
+{%- endcomment -%}
+<aside class="pw2-side" aria-label="사이드바">
+
+  <!-- ① 프로필 카드 -->
+  <div class="card-box pw2-profile">
+    <a href="{{ '/' | relative_url }}" class="pw2-avatar" aria-label="{{ site.title }}">
+      {%- if site.avatar != empty and site.avatar -%}
+        {%- capture avatar_url -%}{% include media-url.html src=site.avatar %}{%- endcapture -%}
+        <img src="{{- avatar_url -}}" width="92" height="92" alt="{{ site.title }} 아바타" onerror="this.style.display='none'">
+      {%- endif -%}
+    </a>
+    <div class="pw2-profile-text">
+      <a class="pw2-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <p class="pw2-tagline">{{ site.tagline }}</p>
+    </div>
+  </div>
+
+  <!-- ② 메뉴 카드 -->
+  <nav class="card-box pw2-nav" aria-label="사이트 메뉴">
+    <a href="{{ '/' | relative_url }}" class="pw2-navlink{% if page.layout == 'home' %} on{% endif %}"{% if page.layout == 'home' %} aria-current="page"{% endif %}>
+      <svg class="pw2-navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      <span>{{ site.data.locales[include.lang].tabs.home | upcase }}</span>
+    </a>
+    {% for tab in site.tabs %}
+      {% assign nav_key = tab.url | remove: '/' %}
+      <a href="{{ tab.url | relative_url }}" class="pw2-navlink{% if tab.url == page.url %} on{% endif %}"{% if tab.url == page.url %} aria-current="page"{% endif %}>
+        {% case nav_key %}
+          {% when 'categories' %}
+            <svg class="pw2-navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          {% when 'tags' %}
+            <svg class="pw2-navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>
+          {% when 'archives' %}
+            <svg class="pw2-navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8"/><path d="M10 12h4"/></svg>
+          {% when 'about' %}
+            <svg class="pw2-navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+          {% else %}
+            <i class="fa-fw {{ tab.icon }}" aria-hidden="true"></i>
+        {% endcase %}
+        {% capture tab_name %}{{ tab.url | split: '/' }}{% endcapture %}
+        <span>{{ site.data.locales[include.lang].tabs.[tab_name] | default: tab.title | upcase }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <!-- ③ 소셜 + 테마전환 카드 -->
+  <div class="card-box pw2-social">
+    {% unless site.theme_mode %}
+      <button type="button" class="pw2-icon" aria-label="라이트/다크 전환" id="mode-toggle">
+        <i class="fas fa-adjust" aria-hidden="true"></i>
+      </button>
+    {% endunless %}
+
+    {% for entry in site.data.contact %}
+      {% case entry.type %}
+        {% when 'github', 'twitter' %}
+          {%- capture url -%}https://{{ entry.type }}.com/{{ site[entry.type].username }}{%- endcapture -%}
+        {% when 'email' %}
+          {% assign email = site.social.email | split: '@' %}
+          {%- capture url -%}javascript:location.href = 'mailto:' + ['{{ email[0] }}','{{ email[1] }}'].join('@'){%- endcapture -%}
+        {% when 'rss' %}
+          {% assign url = '/feed.xml' | relative_url %}
+        {% else %}
+          {% assign url = entry.url %}
+      {% endcase %}
+      {% if url %}
+        <a href="{{ url }}" class="pw2-icon" aria-label="{{ entry.type }}"{% unless entry.noblank %} target="_blank" rel="noopener noreferrer"{% endunless %}>
+          <i class="{{ entry.icon }}" aria-hidden="true"></i>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+</aside>

@@ -1,0 +1,37 @@
+{%- comment -%}
+  상단 카테고리 필터 칩.
+  - 각 글의 '대표(첫) 카테고리'를 모아 중복 제거해서 알약(칩) 버튼으로 보여줘요.
+  - 칩을 누르면 그 카테고리 페이지(그 카테고리 글 전체)로 이동해요.
+  - 홈에서는 '전체'가, 카테고리 페이지에서는 현재 카테고리가 강조(on)돼요.
+  - 강조 대상은 include 호출 시 current=... 로 넘겨요. (예: category.html에서 current=page.title)
+{%- endcomment -%}
+
+{%- assign hidden_tags = site.data.hidden_tags.hidden -%}
+{%- assign top_cats = '' | split: '' -%}
+{%- for post in site.posts -%}
+  {%- comment -%} 숨김 글은 제외 (홈 목록과 동일 기준) {%- endcomment -%}
+  {%- if post.hidden -%}{%- continue -%}{%- endif -%}
+  {%- assign skip = false -%}
+  {%- for tag in post.tags -%}
+    {%- if hidden_tags contains tag -%}{%- assign skip = true -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if skip -%}{%- continue -%}{%- endif -%}
+
+  {%- assign c = post.categories | first -%}
+  {%- if c and c != '' -%}
+    {%- unless top_cats contains c -%}
+      {%- assign top_cats = top_cats | push: c -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign top_cats = top_cats | sort_natural -%}
+
+{%- assign current_cat = include.current -%}
+
+<nav class="pw-chips" aria-label="카테고리 필터">
+  <a class="pw-chip{% if current_cat == nil or current_cat == '' %} on{% endif %}" href="{{ '/' | relative_url }}">전체</a>
+  {%- for c in top_cats -%}
+    {%- capture cat_url -%}/categories/{{ c | slugify | url_encode }}/{%- endcapture -%}
+    <a class="pw-chip{% if current_cat == c %} on{% endif %}" href="{{ cat_url | relative_url }}">{{ c }}</a>
+  {%- endfor -%}
+</nav>

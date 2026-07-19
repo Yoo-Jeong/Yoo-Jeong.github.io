@@ -21,82 +21,46 @@ script_includes:
       <p class="post-desc fw-light mb-4">{{ page.description }}</p>
     {% endif %}
 
-    <div class="post-meta text-muted">
-      <!-- published date -->
-      <span>
-        {{ site.data.locales[lang].post.posted }}
-        {% include datetime.html date=page.date tooltip=true lang=lang %}
+    <div class="post-meta pw2-postmeta">
+      <!-- 날짜 (목업: 📅 + YYYY-MM-DD) -->
+      <span class="pw2-pm-item">
+        <span class="pw2-pm-ico" aria-hidden="true">📅</span>{{ page.date | date: '%Y-%m-%d' }}
       </span>
 
-      <!-- lastmod date -->
-      {% if page.last_modified_at and page.last_modified_at != page.date %}
-        <span>
-          {{ site.data.locales[lang].post.updated }}
-          {% include datetime.html date=page.last_modified_at tooltip=true lang=lang %}
+      <!-- 카테고리 (📁) -->
+      {% if page.categories.size > 0 %}
+        <span class="pw2-pm-item pw2-pm-cat">
+          <span class="pw2-pm-ico" aria-hidden="true">📁</span>{% for category in page.categories %}<a href="{{ site.baseurl }}/categories/{{ category | slugify | url_encode }}/">{{ category }}</a>{% unless forloop.last %}<span class="pw2-pm-sep">›</span>{% endunless %}{% endfor %}
         </span>
       {% endif %}
 
-      {% if page.image and page.show_image != false %}
-        {% capture src %}src="{{ page.image.path | default: page.image }}"{% endcapture %}
-        {% capture class %}class="preview-img{% if page.image.no_bg %}{{ ' no-bg' }}{% endif %}"{% endcapture %}
-        {% capture alt %}alt="{{ page.image.alt | xml_escape | default: "Preview Image" }}"{% endcapture %}
+      <!-- 읽는 시간 (⏱) — 오른쪽으로 -->
+      <span class="pw2-pm-item pw2-pm-read">
+        <span class="pw2-pm-ico" aria-hidden="true">⏱</span>{% include read-time.html content=content lang=lang %}
+      </span>
 
-      {% if page.image.lqip %}
-          {%- capture lqip -%}lqip="{{ page.image.lqip }}"{%- endcapture -%}
+      <!-- 수정일 (있을 때만) -->
+      {% if page.last_modified_at and page.last_modified_at != page.date %}
+        <span class="pw2-pm-item pw2-pm-upd">
+          {{ site.data.locales[lang].post.updated }} {{ page.last_modified_at | date: '%Y-%m-%d' }}
+        </span>
       {% endif %}
+    </div>
 
+    {% if page.image and page.show_image != false %}
+      {% capture src %}src="{{ page.image.path | default: page.image }}"{% endcapture %}
+      {% capture class %}class="preview-img{% if page.image.no_bg %}{{ ' no-bg' }}{% endif %}"{% endcapture %}
+      {% capture alt %}alt="{{ page.image.alt | xml_escape | default: "Preview Image" }}"{% endcapture %}
+      {% if page.image.lqip %}
+        {%- capture lqip -%}lqip="{{ page.image.lqip }}"{%- endcapture -%}
+      {% endif %}
       <div class="mt-3 mb-3">
         <img {{ src }} {{ class }} {{ alt }} w="1200" h="630" {{ lqip }}>
         {%- if page.image.alt -%}
           <figcaption class="text-center pt-2 pb-2">{{ page.image.alt }}</figcaption>
-      {%- endif -%}
-    </div>
-  {% endif %}
-
-
-      <div class="d-flex justify-content-between">
-        <!-- author(s) -->
-        <span>
-          {% if page.author %}
-            {% assign authors = page.author %}
-          {% elsif page.authors %}
-            {% assign authors = page.authors %}
-          {% endif %}
-
-          {{ site.data.locales[lang].post.written_by }}
-
-          <em>
-            {% if authors %}
-              {% for author in authors %}
-                {% if site.data.authors[author].url -%}
-                  <a href="{{ site.data.authors[author].url }}">{{ site.data.authors[author].name }}</a>
-                {%- else -%}
-                  {{ site.data.authors[author].name }}
-                {%- endif %}
-                {% unless forloop.last %}{{ '</em>, <em>' }}{% endunless %}
-              {% endfor %}
-            {% else %}
-              <a href="{{ site.social.links[0] }}">{{ site.social.name }}</a>
-            {% endif %}
-          </em>
-        </span>
-
-        <div>
-          <!-- pageviews -->
-          {% if site.pageviews.provider and site.analytics[site.pageviews.provider].id %}
-            <span>
-              <em id="pageviews">
-                <i class="fas fa-spinner fa-spin small"></i>
-              </em>
-              {{ site.data.locales[lang].post.pageview_measure }}
-            </span>
-          {% endif %}
-
-          <!-- read time -->
-          {% include read-time.html content=content prompt=true lang=lang %}
-        </div>
+        {%- endif -%}
       </div>
-    </div>
+    {% endif %}
   </header>
 
   {% if enable_toc %}

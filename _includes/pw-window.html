@@ -1,0 +1,58 @@
+<!--
+  창(window) 헤더의 검색.
+  - Chirpy 상단바로 튀지 않고, 이 자리(창 헤더)에서 바로 검색해요.
+  - 검색 라이브러리(SimpleJekyllSearch)와 search.json은 그대로 재사용하되,
+    '우리 입력창(#pw-search-input) → 우리 결과 드롭다운(#pw-search-results)'으로 연결해요.
+  - Chirpy 기본 검색(#search-input, 상단바)은 손대지 않아요(작은 화면에서 그대로 쓰임).
+-->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var input = document.getElementById('pw-search-input');
+    var box = document.getElementById('pw-search-results');
+    if (!input || !box || typeof SimpleJekyllSearch === 'undefined') return;
+
+    // 검색 라이브러리 연결 (결과를 우리 드롭다운에 그려요)
+    SimpleJekyllSearch({
+      searchInput: input,
+      resultsContainer: box,
+      json: input.getAttribute('data-json'),
+      searchResultTemplate:
+        '<a class="pw-sr-item" href="{url}"><span class="pw-sr-title">{title}</span>{categories}</a>',
+      noResultsText: '<div class="pw-sr-empty">검색 결과가 없어요</div>',
+      templateMiddleware: function (prop, value) {
+        if (prop === 'categories') {
+          return value ? '<span class="pw-sr-cat">' + value + '</span>' : '';
+        }
+        return undefined;
+      },
+      limit: 8
+    });
+
+    // 입력이 있으면 드롭다운 열기, 비면 닫기
+    function refresh() {
+      if (input.value.trim() !== '') {
+        box.classList.add('show');
+      } else {
+        box.classList.remove('show');
+      }
+    }
+    input.addEventListener('input', refresh);
+    input.addEventListener('focus', refresh);
+
+    // 바깥을 클릭하면 닫기
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.pw-search')) {
+        box.classList.remove('show');
+      }
+    });
+
+    // Esc: 검색어 지우고 닫기
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        input.value = '';
+        box.classList.remove('show');
+        input.blur();
+      }
+    });
+  });
+</script>

@@ -36,14 +36,9 @@ layout: page
           {% capture _category_url %}/categories/{{ category_name | slugify | url_encode }}/{% endcapture %}
           <a href="{{ _category_url | relative_url }}" class="mx-2">{{ category_name }}</a>
 
-          <!-- 글 수 표시 -->
+          <!-- 글 수 표시 (하위 개수 · 글 개수) -->
           <span class="text-muted small font-weight-light">
-            {{ posts_of_category.size }}
-            {% if posts_of_category.size > 1 %}
-              {{ site.data.locales[lang].categories.post_measure.plural | default: 'posts' }}
-            {% else %}
-              {{ site.data.locales[lang].categories.post_measure.singular | default: 'post' }}
-            {% endif %}
+            {% if sub_categories and sub_categories.size > 0 %}하위 {{ sub_categories.size }} · {% endif %}글 {{ posts_of_category.size }}개
           </span>
         </span>
 
@@ -77,14 +72,7 @@ layout: page
                 {% capture _sub_ctg_url %}/categories/{{ sub_category | slugify | url_encode }}/{% endcapture %}
                 <a href="{{ _sub_ctg_url | relative_url }}" class="mx-2">{{ sub_category }}</a>
 
-                <span class="text-muted small font-weight-light">
-                  {{ posts_size }}
-                  {% if posts_size > 1 %}
-                    {{ site.data.locales[lang].categories.post_measure.plural | default: 'posts' }}
-                  {% else %}
-                    {{ site.data.locales[lang].categories.post_measure.singular | default: 'post' }}
-                  {% endif %}
-                </span>
+                <span class="text-muted small font-weight-light">{{ posts_size }}</span>
               </li>
             {% endfor %}
           </ul>
@@ -128,14 +116,7 @@ layout: page
         {% capture _category_url %}/categories/{{ category_name | slugify | url_encode }}/{% endcapture %}
         <a href="{{ _category_url | relative_url }}" class="mx-2">{{ category_name }}</a>
 
-        <span class="text-muted small font-weight-light">
-          {{ posts_of_category.size }}
-          {% if posts_of_category.size > 1 %}
-            {{ site.data.locales[lang].categories.post_measure.plural | default: 'posts' }}
-          {% else %}
-            {{ site.data.locales[lang].categories.post_measure.singular | default: 'post' }}
-          {% endif %}
-        </span>
+        <span class="text-muted small font-weight-light">글 {{ posts_of_category.size }}개</span>
       </span>
     </div>
   </div>
