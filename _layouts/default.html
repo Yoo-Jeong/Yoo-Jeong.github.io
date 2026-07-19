@@ -17,14 +17,43 @@ layout: compress
   {% include head.html %}
 
   <body>
+    {% comment %} ── 디자인 스킨 전환: periwinkle(새 디자인) / chirpy(기존) ── {% endcomment %}
+    {% if site.skin == 'periwinkle' %}
+    {% include pw/shell.html lang=lang %}
+    {% else %}
     {% include sidebar.html lang=lang %}
 
     <div id="main-wrapper" class="d-flex justify-content-center">
       <div class="container d-flex flex-column px-xxl-5">
         {% include topbar.html lang=lang %}
 
+        {% comment %} 오른쪽 패널은 '목차(toc)'가 있는 글 페이지에서만 보이고, 그 외(홈 등)에선 본문을 꽉 차게 {% endcomment %}
+        {% assign panel_count = layout.panel_includes | size %}
+
         <div class="row flex-grow-1">
-          <main aria-label="Main Content" class="col-12 col-lg-11 col-xl-9 px-md-4">
+          <main aria-label="Main Content" class="pw-window col-12 col-lg-11 {% if panel_count > 0 %}col-xl-9{% else %}col-xl-12{% endif %} px-md-4">
+            <!-- 창(window) 헤더: 신호등 점 + 검색 pill + 색상코드 라벨 (데스크톱 전용) -->
+            <div class="pw-titlebar">
+              <span class="pw-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="pw-search">
+                <svg class="pw-search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="M21 21l-4-4"></path>
+                </svg>
+                <input
+                  type="search"
+                  id="pw-search-input"
+                  class="pw-search-input"
+                  placeholder="{{ site.data.locales[lang].search.hint | default: 'Search' }}…"
+                  autocomplete="off"
+                  aria-label="{{ site.data.locales[lang].search.hint | default: 'Search' }}"
+                  data-json="{{ '/assets/js/data/search.json' | relative_url }}"
+                >
+                <div id="pw-search-results" class="pw-search-results"></div>
+              </div>
+              <span class="pw-hex" aria-hidden="true">#7C82F0</span>
+            </div>
+
             {% if layout.refactor or layout.layout == 'default' %}
               {% include refactor-content.html content=content lang=lang %}
             {% else %}
@@ -32,18 +61,21 @@ layout: compress
             {% endif %}
           </main>
 
-          <!-- panel -->
+          {% if panel_count > 0 %}
+          <!-- panel: 글 읽을 때 목차(Contents)만 표시 -->
           <aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted">
-            <div class="access">
-              {% include_cached update-list.html lang=lang %}
-              {% include_cached trending-tags.html lang=lang %}
-            </div>
-
+            {%- comment -%}
+              'Recently Updated'(update-list)와 'Trending Tags'(trending-tags)는 요청에 따라 제거함.
+              다시 넣고 싶으면 아래 for 위에 다음 두 줄을 추가하세요:
+                {% raw %}{% include_cached update-list.html lang=lang %}
+                {% include_cached trending-tags.html lang=lang %}{% endraw %}
+            {%- endcomment -%}
             {% for _include in layout.panel_includes %}
               {% assign _include_path = _include | append: '.html' %}
               {% include {{ _include_path }} lang=lang %}
             {% endfor %}
           </aside>
+          {% endif %}
         </div>
 
         <div class="row">
@@ -67,6 +99,8 @@ layout: compress
         </button>
       </aside>
     </div>
+    {% endif %}
+    {% comment %} ── /스킨 전환 ── {% endcomment %}
 
     <div id="mask" class="d-none position-fixed w-100 h-100 z-1"></div>
 
@@ -82,5 +116,8 @@ layout: compress
     {% endfor %}
 
     {% include_cached search-loader.html lang=lang %}
+
+    {% comment %} 창 헤더 검색 pill 동작 (리디자인) {% endcomment %}
+    {% include pw-window.html %}
   </body>
 </html>

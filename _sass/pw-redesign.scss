@@ -1,0 +1,655 @@
+// =====================================================================
+//  블로그 리디자인 스타일 (Periwinkle / 페리윙클 테마)
+//
+//  ★ 관리 안내 (웹을 몰라도 괜찮아요)
+//    - 리디자인 관련 스타일은 "이 파일 하나"에만 있어요. 여기만 보면 돼요.
+//    - 자주 바꾸는 값(색·크기)은 아래 "① 디자인 설정값"에 다 모아놨어요.
+//      → 거기 숫자나 색상코드만 바꾸면 사이트 전체에 반영됩니다.
+//    - 각 구역은 "//// ② 제목" 형태로 나눠놨어요.
+//      찾을 땐 VS Code에서 Ctrl+F 로 제목(예: "카드 그리드")을 검색하면 빨라요.
+//    - '//' 로 시작하는 줄은 전부 설명(주석)이라, 화면에는 안 나와요. 맘껏 읽으세요.
+//
+//  목차 (Table of Contents)
+//    ① 디자인 설정값   … 자주 바꾸는 크기 값 모음
+//    ② 색상 팔레트     … 라이트/다크 색 (여기서 색을 바꿔요)
+//    ③ 홈 카드 그리드  … 첫 화면 글 목록 카드
+//    ④ 공통 둥근 카드  … 글 페이지 등 다른 카드 모서리
+//    ⑤ 한글 가독성     … 단어가 음절 단위로 끊기지 않게 (사이트 전체)
+//    ⑥ 창(window) 프레임 … 본문을 macOS 창처럼 (데스크톱 전용)
+//    ⑦ 카테고리 필터 칩 … 홈/카테고리 페이지 상단의 알약 버튼
+//    ⑧ 왼쪽 사이드바   … 네비 알약·아바타 링·소셜 호버
+// =====================================================================
+
+
+//// ① 디자인 설정값  ─────────────────────────────────────────────
+//   여기 숫자만 바꾸면 카드 모양이 전체적으로 바뀌어요. (단위 px 유지)
+:root {
+  // 카드 모서리 둥근 정도 — 숫자가 클수록 더 동글동글
+  --pw-card-radius: 16px;
+
+  // 카드와 카드 사이 간격
+  --pw-card-gap: 20px;
+
+  // 카드 한 개의 최소 너비 — 작게 하면 한 줄에 더 많이 들어가요
+  // (예: 320px 정도로 키우면 한 줄에 2장씩, 카드가 더 넓어져요)
+  --pw-card-min: 232px;
+
+  // 카드 위쪽 이미지(썸네일)의 가로:세로 비율
+  //  16 / 10 = 가로로 길쭉한 모양. 세로를 더 키우고 싶으면 뒤 숫자(10)를 올리세요.
+  //  (예: 16 / 12 로 하면 조금 더 정사각형에 가까워져요)
+  --pw-thumb-ratio: 16 / 10;
+
+  // [창 프레임] 창 모서리 둥근 정도
+  --pw-window-radius: 18px;
+
+  // [창 프레임] 창 안쪽 여백 (헤더/본문 좌우·아래 간격)
+  --pw-window-pad: 24px;
+
+  // [창 프레임] 창 위쪽 바깥 여백 (화면 맨 위와의 간격) — 키우면 더 아래로 내려와요
+  --pw-window-top: 28px;
+
+  // [창 프레임] 사이드바와 본문 창 사이 간격 — 키우면 사이드바가 창에서 더 떨어져요
+  --pw-page-x: 1.75rem;
+
+  // [창 프레임] '사이드바 + 본문'을 하나의 그룹으로 볼 때 그룹 전체 최대폭(=프레임 고정 크기).
+  //  이 폭보다 넓은 화면에선 그룹이 가운데 정렬되고 좌우 바깥 여백이 균등하게 생겨요
+  //  (프레임 크기는 그대로 유지). 키우면 프레임(콘텐츠)이 더 넓어져요.
+  //  ※ 데스크톱 시작폭(1200px)보다 작게 두면 프레임이 '항상 고정 크기'가 되어
+  //    화면을 넓힐 때 프레임이 커졌다 멈추는 '번쩍임'이 사라져요.
+  --pw-max: 1180px;
+
+  // [창 프레임] 사이드바 폭 (줄이면 사이드바가 좁아지고 본문 창이 넓어져요)
+  --pw-sidebar-w: 220px;
+}
+
+
+//// ② 색상 팔레트  ──────────────────────────────────────────────
+//   페리윙클(연보라) 색을 라이트/다크 모드에 맞춰 정의해요.
+//   ★ 색을 바꾸고 싶으면 아래 --pw, --pw-deep, --pw-soft 값을 바꾸세요.
+//   나머지(--link-color 등)는 Chirpy 테마 곳곳의 색을 이 팔레트로 연결해주는 부분이에요.
+
+// 라이트(밝은) 모드 색
+@mixin pw-light {
+  --pw: #7c82f0; // 기본 페리윙클
+  --pw-deep: #5b61d6; // 흰 배경 위 글자/링크용 진한 색
+  --pw-soft: #eeeefb; // 살짝 칠하는 연한 색 (태그·호버 배경)
+  --pw-ring: #cdcff6; // 카드에 마우스 올렸을 때 테두리색
+  --pw-header-bg: #f6f7f9; // 중립 회색 (카테고리 대분류 줄 등)
+  --on-pw: #ffffff; // 페리윙클 채움 위에 올리는 글자색 (라이트=흰색)
+
+  // ↓ Chirpy 테마 변수들을 위 팔레트에 연결
+  --link-color: var(--pw-deep);
+  --sidebar-active-color: var(--pw-deep);
+  --sidebar-hover-bg: var(--pw-soft);
+  --checkbox-checked-color: var(--pw);
+  --btn-share-hover-color: var(--pw-deep);
+  --toc-highlight: var(--pw-deep);
+  --tag-hover: var(--pw-soft);
+  --categories-hover-bg: var(--pw-soft);
+  --main-border-color: #ededf2;
+  --card-bg: #ffffff;
+  --card-hovor-bg: #f5f5fc;
+  // 페이지 배경(창/카드 바깥) — 옅은 회색으로 깔아 흰 창이 떠 보이게
+  --main-bg: #f2f3f5;
+  --sidebar-bg: #f2f3f5;
+  --card-shadow: rgba(70, 72, 120, 0.06) 0 2px 8px 0,
+    rgba(120, 122, 180, 0.09) 0 0 0 1px;
+  --card-shadow-hover: rgba(70, 72, 120, 0.13) 0 10px 26px 0,
+    rgba(120, 122, 180, 0.12) 0 0 0 1px;
+
+  // 이미지 없는 카드에 쓰는 그라데이션 (그레이 + 페리윙클 기운, 한 가지 패턴)
+  --th-grad: linear-gradient(135deg, #ecedf6 0%, #d3d5ea 55%, #c3c5e2 100%);
+}
+
+// 다크(어두운) 모드 색
+@mixin pw-dark {
+  --pw: #9da1f5;
+  --pw-deep: #b7baff;
+  --pw-soft: #262636;
+  --pw-ring: #3b3b55;
+  --pw-header-bg: #232329; // 중립 회색 (다크)
+  --on-pw: #17171d; // 다크: 밝은 페리윙클 채움 위엔 어두운 글자
+
+  --link-color: var(--pw-deep);
+  --sidebar-active-color: var(--pw-deep);
+  --sidebar-hover-bg: var(--pw-soft);
+  --checkbox-checked-color: var(--pw);
+  --btn-share-hover-color: var(--pw-deep);
+  --toc-highlight: var(--pw);
+  --tag-hover: var(--pw-soft);
+  --categories-hover-bg: var(--pw-soft);
+  --card-bg: #1d1d21;
+  --card-hovor-bg: #262630;
+  // 페이지 배경(창/카드 바깥) — 카드보다 어둡게 해서 창이 떠 보이게
+  --main-bg: #131315;
+  --sidebar-bg: #131315;
+  --card-shadow: rgba(0, 0, 0, 0.3) 0 2px 8px 0,
+    rgba(255, 255, 255, 0.04) 0 0 0 1px;
+  --card-shadow-hover: rgba(0, 0, 0, 0.45) 0 10px 26px 0,
+    rgba(255, 255, 255, 0.05) 0 0 0 1px;
+
+  --th-grad: linear-gradient(135deg, #2c2c3b 0%, #26262f 55%, #212129 100%);
+}
+
+// 위 팔레트를 실제 화면에 적용 (사용자의 라이트/다크 선택 + 시스템 설정에 맞춰 자동 전환)
+// ※ 이 부분은 건드릴 필요 없어요.
+@media (prefers-color-scheme: light) {
+  html:not([data-mode]),
+  html[data-mode='light'] {
+    @include pw-light;
+  }
+  html[data-mode='dark'] {
+    @include pw-dark;
+  }
+}
+// html 캔버스(가장 뒷배경)도 페이지 배경색으로 (OS 다크모드에서 바깥 여백이 어둡게 비치는 것 방지)
+html {
+  background-color: var(--main-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-mode]),
+  html[data-mode='dark'] {
+    @include pw-dark;
+  }
+  html[data-mode='light'] {
+    @include pw-light;
+  }
+}
+
+
+//// ③ 홈 카드 그리드  ───────────────────────────────────────────
+//   첫 화면(홈)의 글 목록을 카드 격자로 배치해요.
+//   (카드 HTML 구조는 _layouts/home.html 파일에 있어요.)
+
+// 글 목록 전체를 격자(그리드)로
+#post-list.pw-grid {
+  display: grid;
+  // auto-fit: 빈 열 자리를 만들지 않아 카드가 항상 폭을 꽉 채움 (오른쪽 빈공간 방지)
+  grid-template-columns: repeat(auto-fit, minmax(var(--pw-card-min), 1fr));
+  gap: var(--pw-card-gap);
+  padding-left: 0; // 위쪽 칩(.pw-chips)과 좌우 끝을 맞춤 (Chirpy 기본 px-xl-1 제거)
+  padding-right: 0;
+}
+
+// 카드 한 장 (세로형: 이미지가 위, 글자가 아래)
+#post-list .pw-card {
+  margin: 0 !important; // 간격은 위의 --pw-card-gap 이 담당
+  background: var(--card-bg);
+  border: 1px solid var(--main-border-color);
+  border-radius: var(--pw-card-radius);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+// 마우스를 올리면 살짝 떠오르는 효과
+#post-list .pw-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--card-shadow-hover);
+  border-color: var(--pw-ring);
+}
+
+// 카드 내부를 세로로 정렬 (이미지 → 본문)
+#post-list .pw-preview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
+// 카테고리 페이지에선 카드가 Chirpy의 .content 안에 들어가서, 링크 호버에
+// 빨간 밑줄/테두리가 붙음 → 카드 링크에선 제거 (홈과 동일하게 보이도록)
+#post-list .pw-preview,
+#post-list .pw-preview:hover,
+#post-list .pw-preview:focus {
+  border-bottom: 0 !important;
+  text-decoration: none !important;
+}
+
+// 썸네일(카드 위 이미지 영역) — 위 설정값의 비율대로 가로로 길쭉하게
+#post-list .pw-thumb {
+  position: relative;
+  aspect-ratio: var(--pw-thumb-ratio);
+  overflow: hidden;
+}
+
+// 실제 이미지를 영역에 꽉 차게
+#post-list .pw-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0 !important;
+}
+
+// 이미지가 없는 글의 썸네일 (그라데이션으로 채움)
+#post-list .pw-thumb--grad {
+  background: var(--th-grad);
+}
+
+// 썸네일 왼쪽 위 '카테고리' 뱃지
+#post-list .pw-cat {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--main-border-color);
+  line-height: 1;
+}
+
+// 고정(pin)된 글 표시 (오른쪽 위 압정 아이콘)
+#post-list .pw-pin {
+  position: absolute;
+  right: 11px;
+  top: 11px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pw);
+  color: var(--on-pw);
+  font-size: 0.72rem;
+}
+
+// 카드 본문 영역 (제목·날짜·태그가 들어가는 아래쪽)
+#post-list .pw-card .pw-body {
+  padding: 13px 15px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+// 글 제목
+// ※ 선택자를 길게 쓴 이유: Chirpy 기본 제목 크기(약 1.25rem)를 확실히 덮어쓰기 위해서예요.
+#post-list .pw-card .pw-body .pw-title {
+  margin: 0;
+  font-size: 0.94rem; // 제목 글자 크기 (키우려면 이 숫자를 올리세요)
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  // 한글이 '로/컬'처럼 단어 중간에서 끊기지 않도록 (띄어쓰기에서만 줄바꿈)
+  word-break: keep-all;
+  // 아주 긴 영어 단어/URL은 예외적으로 줄바꿈 허용 (칸을 넘치지 않게)
+  overflow-wrap: anywhere;
+}
+
+// 날짜
+#post-list .pw-card .pw-body .pw-date {
+  color: var(--text-muted-color);
+  font-size: 0.75rem;
+}
+
+// 태그 묶음 (카드 맨 아래에 붙도록)
+#post-list .pw-card .pw-body .pw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 3px;
+}
+
+// 태그 알약(pill) 하나하나
+#post-list .pw-tags span {
+  font-size: 0.71rem;
+  color: var(--pw-deep);
+  background: var(--pw-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+  line-height: 1.3;
+}
+
+
+//// ④ 공통 둥근 카드  ───────────────────────────────────────────
+//   글 페이지·관련글 등 다른 곳의 카드도 같은 둥근 모서리로 통일
+.post-preview,
+#related-posts .card,
+.card {
+  border-radius: var(--pw-card-radius);
+}
+
+
+//// ⑤ 한글 가독성  ──────────────────────────────────────────────
+//   한글이 '로/컬'처럼 단어 중간에서 끊기지 않도록 사이트 전체에 적용.
+//   (한국어 웹사이트 표준 관례)
+body {
+  // 띄어쓰기(공백)에서만 줄바꿈 → 한글 단어가 안 쪼개짐
+  word-break: keep-all;
+  // 단, 칸을 넘칠 만큼 긴 영어단어/URL은 예외적으로 줄바꿈 허용
+  overflow-wrap: break-word;
+}
+
+//   코드는 예외 — 코드 서식/가로 스크롤은 원래대로 두기
+code,
+pre,
+kbd,
+samp {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+
+//// ⑥ 창(window) 프레임  ─────────────────────────────────────────
+//   본문(main)을 macOS 창처럼 보이게: 위쪽에 신호등 점 + 검색 pill + 색상코드 라벨.
+//   ※ 데스크톱(가로 1200px 이상)에서만 적용돼요. 모바일/태블릿은 기존 그대로예요.
+//   ※ 검색 동작: 기본적으로 상단바(검색창)를 숨겨두고, pill을 누르면 상단바가
+//     잠깐 나타나 실제 검색 입력창 역할을 해요. (동작 제어는 _includes/pw-window.html)
+
+// (작은 화면) 창 헤더는 숨김 — 이때는 Chirpy 기본 상단바로 검색해요
+.pw-titlebar {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  // 화면이 그룹 최대폭보다 넓을 때 생기는 한쪽 바깥 여백 (좌우 공통)
+  :root {
+    --pw-gap: max(0px, calc((100vw - var(--pw-max)) / 2));
+  }
+
+  // 기존 상단바(브레드크럼 + 검색)는 데스크톱에서 숨김 (검색은 아래 창 헤더에서 직접)
+  #topbar-wrapper {
+    display: none !important;
+  }
+
+  // ── 사이드바 + 본문을 하나의 그룹으로 가운데 정렬 ──
+  //   사이드바를 화면 왼쪽 끝(left:0)이 아니라 그룹의 왼쪽 여백만큼 안쪽에 둠
+  //   → 화면을 넓혀도 사이드바가 본문 옆에 붙어 따라오고 바깥 여백이 유지돼요.
+  #sidebar {
+    width: var(--pw-sidebar-w) !important;
+    left: var(--pw-gap);
+  }
+  #main-wrapper {
+    margin-left: calc(var(--pw-gap) + var(--pw-sidebar-w)) !important;
+    margin-right: var(--pw-gap) !important;
+  }
+  #main-wrapper > .container {
+    max-width: none !important; // 폭은 위 바깥 여백으로 제어 (Chirpy 기본 최대폭 해제)
+    // ※ Chirpy가 padding 1.75rem !important를 강제로 걸어서, 내 것도 !important로 이겨야
+    //   좌우 여백이 대칭이 돼요 (오른쪽 쏠림 방지).
+    padding-left: var(--pw-page-x) !important; // 사이드바와 본문 창 사이 간격
+    padding-right: 0 !important; // 오른쪽은 바깥 여백(--pw-gap)이 담당
+  }
+
+  // 데스크톱에선 홈 카드 그리드를 3열로 고정 (프레임 폭이 고정이라 항상 3열)
+  #post-list.pw-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  // 본문을 '창'으로: 테두리 + 둥근 모서리 + 그림자
+  main.pw-window {
+    // 좌우·아래 여백만 창 안쪽 여백으로 (위쪽은 헤더가 채움)
+    padding: 0 var(--pw-window-pad) var(--pw-window-pad);
+    background: var(--card-bg);
+    border: 1px solid var(--main-border-color);
+    border-radius: var(--pw-window-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  // 창 위쪽 바깥 여백 (상단바를 숨겨서 맨 위에 붙는 걸 방지).
+  // 글 페이지에선 오른쪽 목차(panel)도 같은 높이에서 시작하도록 함께 적용.
+  main.pw-window,
+  #panel-wrapper {
+    margin-top: var(--pw-window-top);
+  }
+
+  // 창 헤더(타이틀바) — 좌우로 살짝 빼서 창 가장자리까지 꽉 차게
+  .pw-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 calc(-1 * var(--pw-window-pad)) var(--pw-window-pad);
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--main-border-color);
+  }
+
+  // 왼쪽: 신호등 점 3개 (장식)
+  .pw-traffic {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .pw-traffic i {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--main-border-color);
+  }
+
+  // 가운데: 검색창 (창 헤더 안에서 바로 검색)
+  .pw-search {
+    position: relative;
+    flex: 1;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+  .pw-search-ic {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted-color);
+    pointer-events: none;
+  }
+  .pw-search-input {
+    width: 100%;
+    padding: 7px 14px 7px 34px; // 왼쪽은 돋보기 아이콘 자리
+    border-radius: 999px;
+    border: 1px solid var(--main-border-color);
+    background: var(--card-hovor-bg);
+    color: var(--text-color);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    transition: border-color 0.16s, background 0.16s;
+  }
+  .pw-search-input::placeholder {
+    color: var(--text-muted-color);
+  }
+  .pw-search-input:focus {
+    outline: none;
+    border-color: var(--pw-ring);
+    background: var(--card-bg);
+  }
+
+  // 검색 결과 드롭다운 (입력창 바로 아래)
+  .pw-search-results {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    padding: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--main-border-color);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow-hover);
+    max-height: 380px;
+    overflow-y: auto;
+    text-align: left;
+  }
+  .pw-search-results.show {
+    display: block;
+  }
+  .pw-sr-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    text-decoration: none;
+    color: var(--text-color);
+  }
+  .pw-sr-item:hover {
+    background: var(--pw-soft);
+  }
+  .pw-sr-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .pw-sr-cat {
+    font-size: 0.72rem;
+    color: var(--pw-deep);
+  }
+  .pw-sr-empty {
+    padding: 16px;
+    text-align: center;
+    color: var(--text-muted-color);
+    font-size: 0.85rem;
+  }
+
+  // 오른쪽: 색상코드 라벨 (#7C82F0)
+  .pw-hex {
+    flex-shrink: 0;
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--pw);
+  }
+}
+
+
+//// ⑦ 카테고리 필터 칩  ─────────────────────────────────────────
+//   홈/카테고리 페이지 상단의 알약(pill) 버튼. 누르면 그 카테고리 페이지로 이동.
+//   (마크업은 _includes/pw-category-chips.html)
+
+.pw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+// 칩 하나 (링크)
+.pw-chip {
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1px solid var(--main-border-color);
+  color: var(--text-muted-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+.pw-chip:hover {
+  border-color: var(--pw-ring);
+  color: var(--pw-deep);
+}
+
+// 현재 선택된 칩 (홈=전체, 카테고리 페이지=현재 카테고리)
+.pw-chip.on {
+  background: var(--pw);
+  border-color: var(--pw);
+  color: var(--on-pw);
+}
+
+
+//// ⑧ 왼쪽 사이드바 — 프로필/메뉴를 '카드'로 (목업 스타일)  ───────
+//   Chirpy 마크업은 그대로 두고 CSS로만 카드화해요. (마크업: _includes/sidebar.html)
+
+// 사이드바 컨테이너: 카드가 떠 보이도록 오른쪽 경계선 제거 + 좌우 대칭 여백,
+// 내용 오른쪽정렬(align-items-end)을 풀어 카드가 폭을 채우게 함.
+#sidebar {
+  border-right: none !important;
+  align-items: stretch !important;
+  // 좌우 패딩 0 → 카드가 사이드바 폭을 꽉 채워 왼쪽 여백이 오른쪽과 대칭이 됨.
+  // 위쪽 여백은 본문 창(main.pw-window)의 위 여백과 동일하게 맞춰 정렬.
+  padding: var(--pw-window-top) 0 18px !important;
+  gap: 14px;
+}
+
+// ── 프로필 카드 ──
+#sidebar .profile-wrapper {
+  margin: 0 !important;
+  padding: 24px 16px !important;
+  background: var(--card-bg);
+  border: 1px solid var(--main-border-color);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  text-align: center;
+}
+#sidebar #avatar {
+  margin: 0 auto; // 카드 안에서 가운데 (외곽선 없음)
+}
+#sidebar .site-title {
+  margin: 1rem auto 0.25rem !important; // 가운데 정렬
+}
+#sidebar .site-subtitle {
+  margin: 0 auto !important;
+}
+
+// ── 메뉴(네비) 카드 ──
+#sidebar nav {
+  flex-grow: 0 !important; // 카드가 내용 높이만큼만 차지
+}
+#sidebar nav ul.nav {
+  background: var(--card-bg);
+  border: 1px solid var(--main-border-color);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  padding: 8px;
+  // 항목을 세로로 쌓고 카드 폭을 꽉 채우게 (Chirpy 기본 오른쪽정렬 해제)
+  flex-direction: column;
+  align-items: stretch;
+}
+
+// ★ 핵심: Chirpy가 nav 항목(li)에 좌우 패딩(1.5rem, 1650px↑에선 2.75rem)을 줘서
+//   하이라이트가 안쪽으로 밀렸음. 그 패딩을 제거해 항목이 카드 폭을 꽉 채우게 함.
+#sidebar ul li.nav-item {
+  width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+// 네비 항목(알약): 카드 폭 채움 + 왼쪽정렬 + 명시적 패딩(하이라이트가 이 영역을 꽉 채움)
+#sidebar ul li.nav-item > .nav-link {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+#sidebar ul li.nav-item > .nav-link i {
+  margin-right: 0.75rem; // 아이콘-텍스트 간격
+}
+#sidebar .nav-item:not(.active) .nav-link:hover {
+  background-color: var(--pw-soft);
+  color: var(--pw-deep);
+}
+#sidebar .nav-item.active .nav-link {
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+// ── 하단 소셜/테마 카드 ──
+#sidebar .sidebar-bottom {
+  margin-top: auto; // 맨 아래로 밀착
+  padding: 12px !important;
+  background: var(--card-bg);
+  border: 1px solid var(--main-border-color);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+#sidebar .sidebar-bottom a:hover,
+#sidebar .sidebar-bottom .btn-link:hover,
+#sidebar .sidebar-bottom #mode-toggle:hover {
+  color: var(--pw-deep);
+}

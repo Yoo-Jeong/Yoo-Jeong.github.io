@@ -3,6 +3,12 @@
 # Import the theme
 theme: jekyll-theme-chirpy
 
+# ───────── 디자인 스킨 전환 (우리 커스텀) ─────────
+#   'chirpy'     : 기존 크리피 디자인
+#   'periwinkle' : 새로 만드는 우리 디자인 (페리윙클)
+#   ※ 이 값을 바꾸면 반드시 서버를 껐다(Ctrl+C) 다시 켜야(bundle exec jekyll serve) 반영돼요.
+skin: periwinkle
+
 # The language of the webpage › http://www.lingoes.net/en/translator/langcode.htm
 # If it has the same name as one of the files in folder `_data/locales`, the layout language will also be changed,
 # otherwise, the layout language will use the default value of 'en'.
@@ -150,7 +156,7 @@ pwa:
     deny_paths:
       # - "/example"  # URLs match `<SITE_URL>/example/*` will not be cached by the PWA
 
-paginate: 10
+paginate: 12
 
 # The base URL of your site
 baseurl: ""

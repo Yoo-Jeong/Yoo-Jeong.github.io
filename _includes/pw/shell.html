@@ -1,0 +1,152 @@
+{%- comment -%}
+  v2 레이아웃 뼈대(shell) — skin: v2 일 때 <body> 안에 들어가요.
+  · 기존 Chirpy의 Bootstrap 그리드(container/row/col) 대신, 우리 CSS 그리드로 '사이드바 + 창'을 배치.
+  · Chirpy '기능'은 그대로 재사용해요: 본문 렌더(refactor-content), 목차(panel_includes),
+    꼬리 영역(tail_includes), 푸터(footer), 전체검색결과(search-results), 검색 pill 동작(pw-window).
+  · 검색창의 id(pw-search-input 등)는 pw-window.html 스크립트가 연결해줘요.
+{%- endcomment -%}
+
+<div class="pw2-shell">
+
+  {% include pw/sidebar.html lang=include.lang %}
+
+  <main class="pw2-win" aria-label="본문">
+    <!-- 창 헤더: 신호등 점 + 검색 pill + 색상코드 라벨 -->
+    <div class="pw2-bar">
+      <span class="pw2-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="pw2-search">
+        <svg class="pw-search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4-4"></path>
+        </svg>
+        <input
+          type="search"
+          id="pw-search-input"
+          class="pw-search-input"
+          placeholder="{{ site.data.locales[include.lang].search.hint | default: 'Search' }}…"
+          autocomplete="off"
+          aria-label="{{ site.data.locales[include.lang].search.hint | default: 'Search' }}"
+          data-json="{{ '/assets/js/data/search.json' | relative_url }}"
+        >
+        <div id="pw-search-results" class="pw-search-results"></div>
+      </div>
+      <span class="pw2-hex" aria-hidden="true">#7C82F0</span>
+    </div>
+
+    <!-- 본문 -->
+    <div class="pw2-body">
+      {% comment %} 목차(TOC)가 실제로 있는 글인지 판단 → 있으면 2단, 없으면 전체폭 {% endcomment %}
+      {% include toc-status.html %}
+      <div class="pw2-content{% if enable_toc %} has-toc{% endif %}">
+        <div class="pw2-main">
+          {% if layout.refactor or layout.layout == 'default' %}
+            {% include refactor-content.html content=content lang=include.lang %}
+          {% else %}
+            {{ content }}
+          {% endif %}
+
+          {% comment %} 관련글·이전다음(tail)은 본문 칼럼 안에 — 오른쪽 목차와 안 겹치게 {% endcomment %}
+          {% for _include in layout.tail_includes %}
+            {% assign _include_path = _include | append: '.html' %}
+            {% include {{ _include_path }} lang=include.lang %}
+          {% endfor %}
+        </div>
+
+        {% if enable_toc %}
+          <aside class="pw2-toc" aria-label="목차">
+            {% for _include in layout.panel_includes %}
+              {% assign _include_path = _include | append: '.html' %}
+              {% include {{ _include_path }} lang=include.lang %}
+            {% endfor %}
+          </aside>
+        {% endif %}
+      </div>
+
+      {% comment %} 푸터는 창 전체폭 {% endcomment %}
+      {% include_cached footer.html lang=include.lang %}
+    </div>
+  </main>
+
+</div>
+
+{% include_cached search-results.html lang=include.lang %}
+
+<aside aria-label="맨 위로">
+  <button id="back-to-top" type="button" class="btn btn-lg btn-box-shadow">
+    <i class="fas fa-angle-up"></i>
+  </button>
+</aside>
+
+{%- comment -%}
+  Chirpy 스크립트(commons.js·search-loader) 호환용 '숨김 더미'.
+  v2 레이아웃엔 Chirpy 상단바/사이드바 요소가 없어서, JS가 그 id들을 못 찾으면
+  null 에러로 스크립트가 멈춰요(→ 다크모드 토글 등 작동 안 함). 빈 요소로 채워 에러만 막습니다.
+{%- endcomment -%}
+<div id="pw2-shim" hidden aria-hidden="true">
+  <div id="sidebar"></div>
+  <button type="button" id="sidebar-trigger"></button>
+  <button type="button" id="search-trigger"></button>
+  <button type="button" id="search-cancel"></button>
+  <span id="topbar-title"></span>
+  <div id="search"><input type="search" id="search-input"></div>
+</div>
+
+{%- comment -%}
+  목차(TOC) 직접 초기화 (v2 전용)
+  · Chirpy 목차 JS는 자기네 상단바 구조 전용이라 우리 레이아웃에선 목차를 안 채워요.
+  · 이미 로드된 tocbot 라이브러리를 우리가 직접 호출해서 #toc 에 목차를 그립니다.
+  · 본문(.content)의 h2/h3/h4 를 읽어와요. 스크롤 하이라이트는 --toc-highlight(=페리윙클) 색.
+{%- endcomment -%}
+<script>
+  window.addEventListener('load', function () {
+    if (typeof tocbot === 'undefined') return;
+    var toc = document.getElementById('toc');
+    if (!toc || !document.querySelector('.content h2, .content h3, .content h4')) return;
+    tocbot.init({
+      tocSelector: '#toc',
+      contentSelector: '.content',
+      ignoreSelector: '[data-toc-skip]',
+      headingSelector: 'h2, h3, h4',
+      orderedList: false,
+      scrollSmooth: false,
+      headingsOffset: 16
+    });
+    var wrap = document.getElementById('toc-wrapper');
+    if (wrap) { wrap.classList.remove('invisible'); }
+  });
+</script>
+
+{%- comment -%}
+  카테고리 목록: 대분류 '줄 전체'를 클릭하면 하위 카테고리 열고닫기 (v2 전용)
+  · Chirpy 기본 토글(화살표만 클릭)을 끄고, 헤더 줄 전체를 클릭 대상으로.
+  · 하위 없는 대분류(collapse 없음)는 그대로 둠.
+{%- endcomment -%}
+<script>
+  window.addEventListener('load', function () {
+    document.querySelectorAll('.pw2-body .card.categories').forEach(function (card) {
+      var header = card.querySelector('.card-header');
+      var collapse = card.querySelector('.collapse');
+      var trigger = card.querySelector('.category-trigger');
+      if (!header || !collapse) return;                 // 하위 없는 카드는 스킵
+      if (trigger) trigger.removeAttribute('data-bs-toggle'); // Chirpy 기본 토글 끔(중복 방지)
+      header.setAttribute('role', 'button');
+      header.setAttribute('aria-expanded', collapse.classList.contains('show') ? 'true' : 'false');
+      header.addEventListener('click', function (e) {
+        e.preventDefault();                              // 이름 링크 이동 막고 토글로
+        var open = collapse.classList.toggle('show');
+        if (trigger) { trigger.classList.toggle('rotate', !open); }
+        header.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+
+    // 하위 카테고리: 줄 아무 데나 클릭하면 그 카테고리 페이지로 이동
+    document.querySelectorAll('.pw2-body .card.categories .list-group-item').forEach(function (li) {
+      var a = li.querySelector('a[href]');
+      if (!a) return;
+      li.addEventListener('click', function (e) {
+        if (e.target.closest('a')) return; // 링크(이름)를 직접 눌렀으면 기본 동작
+        window.location.href = a.href;
+      });
+    });
+  });
+</script>

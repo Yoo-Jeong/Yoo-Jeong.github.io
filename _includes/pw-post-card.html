@@ -1,0 +1,55 @@
+{%- comment -%}
+  글 카드 하나 (홈 + 카테고리 페이지 공용).
+  사용법: {% include pw-post-card.html post=post lang=lang %}
+{%- endcomment -%}
+{%- assign post = include.post -%}
+<article class="card-wrapper card pw-card">
+  <a href="{{ post.url | relative_url }}" class="post-preview pw-preview">
+
+    {%- comment -%} ===== 썸네일 (실제 이미지 또는 그라데이션) ===== {%- endcomment -%}
+    {% if post.image %}
+      {% assign src = post.image.path | default: post.image %}
+      {% unless src contains '//' %}
+        {% assign src = post.media_subpath | append: '/' | append: src | replace: '//', '/' %}
+      {% endunless %}
+      {% assign alt = post.image.alt | xml_escape | default: 'Preview Image' %}
+      {% assign lqip = null %}
+      {% if post.image.lqip %}
+        {% capture lqip %}lqip="{{ post.image.lqip }}"{% endcapture %}
+      {% endif %}
+
+      <div class="pw-thumb">
+        <img src="{{ src }}" alt="{{ alt }}" {{ lqip }}>
+        {% if post.categories.size > 0 %}
+          <span class="pw-cat">{{ post.categories | first }}</span>
+        {% endif %}
+        {% if post.pin %}<span class="pw-pin"><i class="fas fa-thumbtack fa-fw"></i></span>{% endif %}
+      </div>
+    {% else %}
+      <div class="pw-thumb pw-thumb--grad">
+        {% if post.categories.size > 0 %}
+          <span class="pw-cat">{{ post.categories | first }}</span>
+        {% endif %}
+        {% if post.pin %}<span class="pw-pin"><i class="fas fa-thumbtack fa-fw"></i></span>{% endif %}
+      </div>
+    {% endif %}
+
+    {%- comment -%} ===== 본문 ===== {%- endcomment -%}
+    <div class="card-body pw-body">
+      <h1 class="card-title pw-title">{{ post.title }}</h1>
+
+      <div class="pw-date">
+        <i class="far fa-calendar fa-fw me-1"></i>
+        {% include datetime.html date=post.date lang=include.lang %}
+      </div>
+
+      {% if post.tags.size > 0 %}
+        <div class="pw-tags">
+          {% for tag in post.tags limit: 3 %}
+            <span>{{ tag }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </a>
+</article>

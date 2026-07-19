@@ -5,9 +5,11 @@ layout: page
 
 {% include lang.html %}
 
+{% include pw-category-chips.html current=page.title %}
+
 <div id="page-category">
   <h1 class="ps-lg-2">
-    <i class="far fa-folder-open fa-fw text-muted"></i>
+    <span class="pw2-cat-emoji" aria-hidden="true">📁</span>
     {{ page.title }}
     <span class="lead text-muted ps-2">{{ page.posts | size }}</span>
   </h1>
@@ -16,44 +18,48 @@ layout: page
   {% assign list_categories = site.data.category_views.list_view %}
 
   {% if gallery_categories contains page.title %}
-    <!-- ✅ 갤러리 뷰 렌더링 -->
-    <div class="gallery-grid">
+    <!-- ✅ 카드 뷰 (홈과 동일한 pw-card 그리드) -->
+    <div id="post-list" class="pw-grid">
       {% for post in page.posts %}
-        <div class="gallery-card">
-          <a href="{{ post.url | relative_url }}">
-            {% if post.image %}
-              <img src="{{ post.image | relative_url }}" alt="{{ post.title }}">
-            {% else %}
-              <!-- 기본 썸네일 이미지 -->
-              <img src="/assets/img/default-thumbnail.jpg" alt="default image">
-            {% endif %}
-            <div class="gallery-info">
-              <h3>{{ post.title }}</h3>
-              <p class="gallery-date">{{ post.date | date: "%Y-%m-%d" }}</p>
-
-              {% if post.description %}
-                <p class="gallery-description"><em>{{ post.description }}</em></p>
-              {% endif %}
-
-              <p class="gallery-tags">
-                {% for tag in post.tags %}
-                  <span class="tag">{{ tag }}</span>
-                {% endfor %}
-              </p>
-            </div>
-          </a>
-        </div>
+        {% include pw-post-card.html post=post lang=lang %}
       {% endfor %}
     </div>
 
   {% else %}
-    <!-- 📄 리스트 뷰 렌더링 -->
-    <ul class="content ps-0">
+    <!-- 📄 리스트 뷰 (우리 디자인: 제목 + 태그 + 날짜, 줄 전체 클릭) -->
+    <ul class="pw2-plist">
       {% for post in page.posts %}
-        <li class="d-flex justify-content-between px-md-3">
-          <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-          <span class="dash flex-grow-1"></span>
-          {% include datetime.html date=post.date class='text-muted small text-nowrap' lang=lang %}
+        <li class="pw2-plist-item">
+          <a href="{{ post.url | relative_url }}" class="pw2-plist-link">
+            {% if post.image %}
+              {% assign src = post.image.path | default: post.image %}
+              {% unless src contains '//' %}
+                {% assign src = post.media_subpath | append: '/' | append: src | replace: '//', '/' %}
+              {% endunless %}
+              <span class="pw2-plist-thumb">
+                <img src="{{ src }}" alt="{{ post.image.alt | xml_escape | default: post.title }}" loading="lazy">
+              </span>
+            {% else %}
+              <span class="pw2-plist-thumb pw2-plist-thumb--ph">
+                {% if post.categories.size > 0 %}<span>{{ post.categories | last }}</span>{% endif %}
+              </span>
+            {% endif %}
+            <span class="pw2-plist-main">
+              <span class="pw2-plist-title">{{ post.title }}</span>
+              {% assign excerpt = post.content | strip_html | strip_newlines | strip %}
+              {% if excerpt != '' %}
+                <span class="pw2-plist-excerpt">{{ excerpt | truncate: 160 }}</span>
+              {% endif %}
+              <span class="pw2-plist-meta">
+                {% if post.tags.size > 0 %}
+                  <span class="pw2-plist-tags">
+                    {% for tag in post.tags limit: 3 %}<span>#{{ tag }}</span>{% endfor %}
+                  </span>
+                {% endif %}
+                {% include datetime.html date=post.date class='pw2-plist-date' lang=lang %}
+              </span>
+            </span>
+          </a>
         </li>
       {% endfor %}
     </ul>
